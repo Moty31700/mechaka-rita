@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחכה — Rita · Jeu de paroles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --parchment:#f5ead6;
+  --parchment-dark:#e8d5b0;
+  --parchment-mid:#edddb8;
+  --ink:#2c1a0e;
+  --ink-light:#5c3d1e;
+  --gold:#9a7a2a;
+  --gold-light:#c9a84c;
+  --red:#8b2020;
+  --green:#2a6b3a;
+  --border:#b8905a;
+}
+
+body{
+  background: #c8a96e;
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 40px,
+    rgba(0,0,0,0.03) 40px,
+    rgba(0,0,0,0.03) 41px
+  );
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:2rem 1rem;
+  font-family:'Crimson Pro',serif;
+}
+
+.shell{
+  background:var(--parchment);
+  border:3px solid var(--border);
+  border-radius:4px;
+  max-width:720px;
+  width:100%;
+  padding:2rem;
+  position:relative;
+  box-shadow:0 8px 40px rgba(0,0,0,0.35), inset 0 0 60px rgba(184,144,90,0.08);
+}
+.shell::before{
+  content:'';
+  position:absolute;inset:6px;
+  border:1px solid rgba(154,122,42,0.35);
+  border-radius:2px;
+  pointer-events:none;
+}
+.shell::after{
+  content:'❧';
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:28px;color:var(--gold);
+  background:var(--parchment);
+  padding:0 8px;
+  line-height:1;
+}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.header-tag{
+  display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);border:1px solid var(--gold-light);
+  padding:2px 12px;border-radius:2px;margin-bottom:.5rem;font-family:'Crimson Pro',serif;
+}
+.header h1{font-family:'Noto Serif Hebrew',serif;font-size:30px;color:var(--ink);direction:rtl;margin-bottom:2px}
+.header .subtitle{font-size:15px;color:var(--ink-light);font-style:italic;margin-bottom:.6rem}
+.header a{
+  font-size:12px;color:var(--gold);text-decoration:none;
+  border-bottom:1px dashed var(--gold-light);
+  letter-spacing:.03em;
+}
+.header a:hover{color:var(--red)}
+
+/* SCORE */
+.score-bar{
+  display:flex;justify-content:center;gap:3rem;
+  background:var(--parchment-dark);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:10px 2rem;
+  margin-bottom:1.2rem;
+}
+.score-item{text-align:center}
+.score-num{font-size:26px;font-weight:600;color:var(--ink);line-height:1}
+.score-label{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+
+/* PROGRESS */
+.progress-wrap{
+  height:5px;background:var(--parchment-dark);
+  border:1px solid var(--border);border-radius:3px;
+  margin-bottom:1.5rem;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--gold);width:0%;transition:width .4s ease}
+
+/* CARD */
+.q-card{
+  background:var(--parchment-mid);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:1.4rem;
+  margin-bottom:1rem;
+}
+.verse-he{
+  font-family:'Noto Serif Hebrew',serif;
+  font-size:22px;
+  direction:rtl;
+  text-align:right;
+  color:var(--ink);
+  margin-bottom:.4rem;
+  line-height:1.4;
+}
+.verse-fr{
+  font-size:13px;
+  color:var(--ink-light);
+  font-style:italic;
+  text-align:right;
+  direction:rtl;
+  margin-bottom:1rem;
+  opacity:.7;
+}
+.q-label{
+  font-size:14px;color:var(--ink-light);
+  margin-bottom:.75rem;
+  display:flex;align-items:center;gap:6px;
+}
+.q-label::before{content:'✦';color:var(--gold);font-size:10px}
+
+/* CHOICES */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.choices{grid-template-columns:1fr}}
+
+.choice-btn{
+  background:var(--parchment);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:10px 14px;
+  font-family:'Crimson Pro',serif;
+  font-size:14px;
+  color:var(--ink);
+  cursor:pointer;
+  text-align:left;
+  line-height:1.4;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.choice-btn:hover:not(:disabled){
+  background:var(--parchment-dark);
+  border-color:var(--gold);
+  transform:translateY(-1px);
+}
+.choice-btn.correct{
+  background:#e8f4ea;border-color:var(--green);color:var(--green);font-weight:600;
+}
+.choice-btn.wrong{
+  background:#f9eaea;border-color:var(--red);color:var(--red);
+}
+.choice-btn:disabled{cursor:default;transform:none}
+
+/* FEEDBACK */
+.feedback{margin-top:.75rem;font-size:13px;min-height:20px;font-weight:600;font-style:italic}
+.feedback.ok{color:var(--green)}
+.feedback.ko{color:var(--red)}
+
+/* NEXT */
+.next-btn{
+  display:none;width:100%;margin-top:1rem;
+  padding:10px;font-family:'Crimson Pro',serif;font-size:15px;
+  color:var(--ink-light);background:transparent;
+  border:1px solid var(--border);border-radius:3px;
+  cursor:pointer;letter-spacing:.04em;
+  transition:background .15s;
+}
+.next-btn:hover{background:var(--parchment-dark)}
+
+/* END */
+.end-card{text-align:center;padding:2rem 1rem}
+.end-ornament{font-size:48px;margin-bottom:.75rem;display:block}
+.end-card h2{font-family:'Noto Serif Hebrew',serif;font-size:22px;color:var(--ink);margin-bottom:.4rem}
+.end-card p{font-size:15px;color:var(--ink-light);font-style:italic;margin-bottom:1.5rem}
+.end-link{
+  display:inline-block;margin-bottom:1.2rem;
+  font-size:13px;color:var(--gold);
+  text-decoration:none;border-bottom:1px dashed var(--gold-light);
+  letter-spacing:.03em;
+}
+.end-link:hover{color:var(--red)}
+.restart-btn{
+  display:block;width:auto;margin:0 auto;
+  padding:10px 2rem;font-family:'Crimson Pro',serif;font-size:15px;
+  color:var(--ink);background:transparent;
+  border:1px solid var(--border);border-radius:3px;
+  cursor:pointer;letter-spacing:.06em;
+  transition:background .15s;
+}
+.restart-btn:hover{background:var(--parchment-dark)}
+
+/* footer */
+.footer{
+  text-align:center;margin-top:1.5rem;padding-top:1rem;
+  border-top:1px solid var(--border);
+  font-size:12px;color:var(--gold);font-style:italic;letter-spacing:.04em;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-tag">Rita · רִיטָה</div>
+    <h1>מְחַכָּה</h1>
+    <div class="subtitle">J'attends — Jeu de traduction hébreu ↔ français</div>
+    <a href="https://shironet.mako.co.il/artist?type=lyrics&lang=1&prfid=905&wrkid=20562" target="_blank">
+      ♪ Voir les paroles complètes sur Shironet
+    </a>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-item"><div class="score-num" id="score">0</div><div class="score-label">Points</div></div>
+    <div class="score-item"><div class="score-num" id="qnum">1</div><div class="score-label">Question</div></div>
+    <div class="score-item"><div class="score-num" id="qtotal">—</div><div class="score-label">Total</div></div>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-fill" id="progress"></div></div>
+
+  <div id="game-area"></div>
+
+  <div class="footer">❦ Créé avec Claude · Anthropic ❦</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    he:"יוֹם אֶחָד זֶה יִקְרֶה",
+    fr:"Un jour cela arrivera",
+    question:"Quelle est la traduction de ce vers ?",
+    choices:["Un jour cela arrivera","Cela n'arrivera jamais","Je t'attendrai toujours","Le temps passe vite"],
+    answer:0
+  },
+  {
+    he:"בְּלִי שֶׁנַּרְגִּישׁ, מַשֶּׁהוּ יִשְׁתַּנֶּה",
+    fr:"Sans que nous le sentions, quelque chose changera",
+    question:"Quelle est la bonne traduction ?",
+    choices:["Nous verrons tout changer","Rien ne changera jamais","Sans que nous le sentions, quelque chose changera","Quelque chose nous fait peur"],
+    answer:2
+  },
+  {
+    he:"וְלֹא יִהְיֶה מִמַּה לַחֲשׁוֹשׁ",
+    fr:"Et il n'y aura plus de raison d'avoir peur",
+    question:"Comment traduire cette phrase ?",
+    choices:["Et nous aurons peur","Et il n'y aura plus de raison d'avoir peur","Et tout sera difficile","Et nous attendrons longtemps"],
+    answer:1
+  },
+  {
+    he:"כְּמוֹ קַו חָרוּת עַל כַּף יָד",
+    fr:"Comme une ligne gravée dans la paume de la main",
+    question:"Quelle image décrit cette phrase ?",
+    choices:["Une route sans fin","Un dessin sur le mur","Comme une ligne gravée dans la paume de la main","Une chanson oubliée"],
+    answer:2
+  },
+  {
+    he:"זֶה יָבוֹא בָּטוּחַ בְּעַצְמוֹ",
+    fr:"Cela viendra sûr de lui",
+    question:"Quelle est la traduction correcte ?",
+    choices:["Cela viendra avec peur","Je ne suis pas certain","Nous attendrons longtemps","Cela viendra sûr de lui"],
+    answer:3
+  },
+  {
+    he:"כְּאִילּוּ הָיָה שָׁם תָּמִיד",
+    fr:"Comme si cela avait toujours été là",
+    question:"Que signifie cette phrase ?",
+    choices:["Comme si tu étais parti pour toujours","Cela ne reviendra plus","Comme si cela avait toujours été là","Comme si tout allait bien"],
+    answer:2
+  },
+  {
+    he:"וְהַלֵּב הַשּׁוֹמֵר לֹא לְהִיפָּגַע",
+    fr:"Le cœur qui se protège pour ne pas être blessé",
+    question:"De quoi parle cette phrase ?",
+    choices:["Un cœur brisé pour toujours","Le cœur qui se protège pour ne pas être blessé","Un cœur joyeux qui chante","Un cœur qui attend l'amour"],
+    answer:1
+  },
+  {
+    he:"לֹא הַכֹּל יַכֶּה, לֹא הַכֹּל יְלַטְלֵט אוֹתָנוּ",
+    fr:"Tout ne nous frappera pas, tout ne nous ébranlera pas",
+    question:"Quel est le sens de ces paroles ?",
+    choices:["Tout nous frappera fort","Rien ne nous touchera jamais","Tout ne nous frappera pas, tout ne nous ébranlera pas","Nous serons toujours blessés"],
+    answer:2
+  },
+  {
+    he:"זֶה יָבוֹא, כְּמוֹ שֶׁהַטֶּבַע רָגִיל",
+    fr:"Cela viendra, comme la nature a l'habitude",
+    question:"Quelle est la traduction ?",
+    choices:["Cela viendra comme une surprise","C'est contre nature","La nature est imprévisible","Cela viendra, comme la nature a l'habitude"],
+    answer:3
+  },
+  {
+    he:"מְחַכָּה",
+    fr:"En attente / J'attends",
+    question:"Que signifie le titre de la chanson ?",
+    choices:["Espoir","Souvenir","En attente / J'attends","Demain"],
+    answer:2
+  }
+];
+
+let idx=0, score=0, answered=false;
+const shuffled=[...QUESTIONS].sort(()=>Math.random()-.5);
+const total=shuffled.length;
+
+document.getElementById('qtotal').textContent=total;
+
+function render(){
+  if(idx>=total){showEnd();return}
+  const q=shuffled[idx];
+  answered=false;
+  document.getElementById('qnum').textContent=idx+1;
+  document.getElementById('progress').style.width=(idx/total*100)+'%';
+
+  const opts=q.choices.map((c,i)=>`<button class="choice-btn" onclick="pick(${i})">${c}</button>`).join('');
+  document.getElementById('game-area').innerHTML=`
+    <div class="q-card">
+      <div class="verse-he">${q.he}</div>
+      <div class="q-label">${q.question}</div>
+      <div class="choices">${opts}</div>
+      <div class="feedback" id="fb"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="next()">Suivant →</button>
+  `;
+}
+
+function pick(i){
+  if(answered)return;
+  answered=true;
+  const q=shuffled[idx];
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fb');
+  if(i===q.answer){
+    document.querySelectorAll('.choice-btn')[i].classList.add('correct');
+    fb.textContent='✓ Exact !';fb.className='feedback ok';
+    score++;document.getElementById('score').textContent=score;
+  } else {
+    document.querySelectorAll('.choice-btn')[i].classList.add('wrong');
+    document.querySelectorAll('.choice-btn')[q.answer].classList.add('correct');
+    fb.textContent='✗ Réponse : '+q.choices[q.answer];fb.className='feedback ko';
+  }
+  document.getElementById('next-btn').style.display='block';
+}
+
+function next(){idx++;render()}
+
+function showEnd(){
+  document.getElementById('progress').style.width='100%';
+  const pct=Math.round(score/total*100);
+  const emoji=pct>=80?'🕯️':pct>=50?'📜':'✡️';
+  const msg=pct>=80?'Excellent ! Tu maîtrises les paroles de Rita !':
+            pct>=50?'Pas mal ! Écoute encore la chanson pour progresser.':
+            'Réécoute מְחַכָּה et réessaie — tu y arriveras !';
+  document.getElementById('game-area').innerHTML=`
+    <div class="end-card">
+      <span class="end-ornament">${emoji}</span>
+      <h2>${score} / ${total} — ${pct}%</h2>
+      <p>${msg}</p>
+      <a class="end-link" href="https://shironet.mako.co.il/artist?type=lyrics&lang=1&prfid=905&wrkid=20562" target="_blank">
+        ♪ Revoir les paroles complètes sur Shironet
+      </a><br>
+      <button class="restart-btn" onclick="restart()">↺ Rejouer</button>
+    </div>
+  `;
+}
+
+function restart(){
+  idx=0;score=0;
+  shuffled.sort(()=>Math.random()-.5);
+  document.getElementById('score').textContent=0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
